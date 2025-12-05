@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  phone_number String   @db.VarChar(20)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  
+  orders       Order[]
+  
+  @@map("customers")
+}
+
+model Restaurant {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(100)
+  description String   @db.Text
+  is_open     Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  
+  orders      Order[]
+  
+  @@map("restaurants")
+}
+
+model Order {
+  id                      Int      @id @default(autoincrement())
+  customer_id             Int
+  restaurant_id           Int
+  items_count             Int
+  ordered_at              DateTime @default(now())
+  estimated_arrival_time  DateTime
+  
+  customer                Customer    @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  restaurant              Restaurant  @relation(fields: [restaurant_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  
+  @@map("orders")
+}
